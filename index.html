@@ -45,22 +45,39 @@
             background: var(--bg-deep);
             background-image: var(--bg-gradient);
             color: var(--text-primary);
-            height: 100vh;
-            overflow: hidden;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        @media (min-width: 1025px) {
+            body {
+                height: 100vh;
+                overflow: hidden;
+            }
         }
 
         /* --- Layout --- */
         header {
-            height: 70px;
-            padding: 0 40px;
+            height: auto;
+            min-height: 70px;
+            padding: 15px 20px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             border-bottom: 1px solid var(--glass-border);
             backdrop-filter: blur(10px);
             z-index: 100;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        @media (min-width: 1025px) {
+            header {
+                height: 70px;
+                padding: 0 40px;
+            }
         }
 
         .logo-area {
@@ -84,7 +101,7 @@
 
         header h1 {
             font-family: 'Outfit', sans-serif;
-            font-size: 20px;
+            font-size: clamp(14px, 4vw, 20px);
             font-weight: 600;
             letter-spacing: -0.5px;
         }
@@ -103,10 +120,17 @@
         .main-container {
             flex: 1;
             display: grid;
-            grid-template-columns: 320px 1fr 300px;
+            grid-template-columns: 1fr;
             gap: 20px;
-            padding: 20px;
-            overflow: hidden;
+            padding: 15px;
+        }
+
+        @media (min-width: 1025px) {
+            .main-container {
+                grid-template-columns: 320px 1fr 300px;
+                padding: 20px;
+                overflow: hidden;
+            }
         }
 
         /* --- Generic Components --- */
@@ -241,6 +265,13 @@
             overflow: hidden;
             background: rgba(0, 0, 0, 0.4);
             border: 1px solid var(--glass-border);
+            min-height: 400px;
+        }
+
+        @media (max-width: 600px) {
+            .canvas-container {
+                min-height: 300px;
+            }
         }
 
         #simCanvas {
@@ -320,8 +351,15 @@
         }
 
         .graph-container {
-            flex: 1;
             padding: 0 24px 24px;
+            height: 200px;
+        }
+
+        @media (min-width: 1025px) {
+            .graph-container {
+                flex: 1;
+                height: auto;
+            }
         }
 
         #graphCanvas {
@@ -403,6 +441,17 @@
         }
         .legend-item { display: flex; align-items: center; gap: 4px; }
         .legend-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+        @media (max-width: 480px) {
+            .legend {
+                flex-wrap: wrap;
+                gap: 8px;
+                justify-content: center;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
 
     </style>
 </head>
@@ -578,13 +627,14 @@
         function getParam(id) { return parseFloat(document.getElementById('param-' + id).value); }
 
         function resize() {
+            // Get dimensions from parent containers
             const sRect = simCanvas.parentElement.getBoundingClientRect();
             simCanvas.width = sRect.width;
-            simCanvas.height = sRect.height;
+            simCanvas.height = sRect.height || 400; // Fallback for mobile
 
             const gRect = graphCanvas.parentElement.getBoundingClientRect();
             graphCanvas.width = gRect.width;
-            graphCanvas.height = gRect.height;
+            graphCanvas.height = gRect.height || 200; // Fallback for mobile
         }
 
         window.addEventListener('resize', () => {
